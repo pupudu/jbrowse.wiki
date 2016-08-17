@@ -114,7 +114,7 @@ All the `DISQUS` related functionalities are implemented in the controller locat
 3. `startThread` : Start a new thread and reloads the `DISQUS` comments section. Uses the `url`, `title` and `identifier` parameters to send the call to `DISQUS` API. 
 
 ### D) Express Backend
-JBrowse can be hosted in any webserver like apache. However for the comment feature to work properly, that is, to make the changes permanent, we need to have a server component to write data back to the `trackData.json` file. The express server component implemented at `https://github.com/pupudu/jBrowse-comment-server` does that. 
+JBrowse can be hosted in any webserver like apache. However for the comment feature to work properly, that is, to make the changes permanent, we need to have a server component to write data back to the `trackData.json` file. The express server component implemented at [https://github.com/pupudu/jBrowse-comment-server](https://github.com/pupudu/jBrowse-comment-server) does that. 
 
 In the express backend, a single endpoint serves the update comment function. The rest endpoint accepts a post request with the `old` and `new` feature data. The generic `File Stream (FS)` module provided by NodeJs is used for reading and writing data to files in `JSON` format. 
 
@@ -125,7 +125,7 @@ The sails-hooks-jbrowse is a sails hook developed for the same task which the Ex
 The side bar used to display `DISQUS` threads is a simple html structure. The styles and also the slide in and out behavior is based on CSS classes, by toggling classes to switch between the two states. This html div component is defined inside the main `index.html` file in which JBrowse is also instantiated.  
 
 ## Architecture
-This section explains how messages/events are passed to provide the functionality required from the comments track. From a technical point of view, the sub tasks associated are, loading data, modifying feature divs according to user needs, keeping the user notified and saving data back. This section briefly describes these sub tasks and how the messages are passed. However it should be noted that generic things specific to parent components which the commentTrack inherit are not explained here. For details about the parent components, please refer the main JBrowse documentation at `http://gmod.org/wiki/JBrowse_Configuration_Guide#Installation`
+This section explains how messages/events are passed to provide the functionality required from the comments track. From a technical point of view, the sub tasks associated are, loading data, modifying feature divs according to user needs, keeping the user notified and saving data back. This section briefly describes these sub tasks and how the messages are passed. However it should be noted that generic things specific to parent components which the commentTrack inherit are not explained here. For details about the parent components, please refer the main JBrowse documentation at [http://gmod.org/wiki/JBrowse_Configuration_Guide#Installation](http://gmod.org/wiki/JBrowse_Configuration_Guide#Installation)
 
 ### A) Loading data
 
@@ -209,7 +209,7 @@ When the `POST` request is sent from the CommentFeature track as explained in `p
 
 7. To load a specific thread to a container, the `DISQUS.reset()` method can be called with `reload` Boolean and `configs` object as paramters. The `config` object should contain the `thread identifier` when reloading and all 3, `url`,`identifier` and `title` when starting a new thread.
 
-8. To get the comment count using the `DISQUS` API, a `GET` request should be sent to the `https://disqus.com/api/3.0/threads/list.json` endpoint. 
+8. To get the comment count using the `DISQUS` API, a `GET` request should be sent to the [https://disqus.com/api/3.0/threads/list.json](https://disqus.com/api/3.0/threads/list.json) endpoint. 
 
 9. To visualize the comment count on a `DOM` element, `class` should be set to `disqus-comment-count` and the `data-disqus-identifier` should be set to the `thread identifier` of the target `dom element`.
 
