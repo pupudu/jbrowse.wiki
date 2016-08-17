@@ -124,7 +124,32 @@ The action in each context menu option takes the form of sending a call to a met
     }
 
 #### Track Context Menu
-Track context menu is similar to the Feature Context Menu except that actions defined under this menu is effective to the track as a whole, rather than for the individual features. In the first release of Comments track, three options are available; The `Pin to top` option, `Delete Track` option and the `Start new thread` option. 
+Track context menu is similar to the Feature Context Menu except that actions defined under this menu is effective to the track as a whole, rather than for the individual features. In the first release of Comments track, three options are available; The `Pin to top` option, `Delete Track` option and the `Start new thread` option. Shown below is the code snippet used to add a new option to the exisiting track context menu.
+
+    var o = this.inherited(arguments);
+    var track = this;
+    o.push.apply(o, [{
+        type: 'dijit/MenuSeparator'
+    }, {
+        label: 'Start New Thread',
+        type: 'dijit/MenuItem',
+        onClick: function () {
+            var name = prompt("Enter title for thread");
+            var start = prompt("Enter start position");
+            var end = prompt("Enter End position");
+            track.updateComment({
+                start: start,
+                end: end,
+                name: name,
+                action: "insert"
+            }, function (res) {
+                var thread_id = res.id;
+                startThread('http://jbrowse.org/v2/' + thread_id, thread_id, name);
+                track.newFeats.push([0, start, end, "ctgA", thread_id, name]);
+                track.redraw();
+            });
+        }
+    }]);
 
 ### B) TrackData Model
 The model used in CommentFeature track is called Nested Containment List, aka NCList. This is the default store associated with HTMLFeature track and hence CommentsTrack inherits that. NCList provides mechanisms to allow nested elements for optimizing fast retrieval. However CommentFeature track does not make much use of the speed of retrieval factor in the current implementation. 
@@ -144,10 +169,41 @@ All the `DISQUS` related functionalities are implemented in the controller locat
 2. `reload` : Reloads the comment section displayed on the side bar using the given configurations. The function uses thread identifier in the current implementation as the configuration parameter.
 3. `startThread` : Start a new thread and reloads the `DISQUS` comments section. Uses the `url`, `title` and `identifier` parameters to send the call to `DISQUS` API. 
 
+Shown below is the code snippet used for `startThread` action. Other two functions also take a similar structure.
+
+    function startThread(url,identifier,title){
+        DISQUS.reset({
+            reload: true,
+            config: function () {  
+                this.page.identifier = identifier;
+                this.page.url = url;
+                this.page.title = title;
+            }
+        });
+    }
+
 ### D) Express Backend
 JBrowse can be hosted in any webserver like apache. However for the comment feature to work properly, that is, to make the changes permanent, we need to have a server component to write data back to the `trackData.json` file. The express server component implemented at [https://github.com/pupudu/jBrowse-comment-server](https://github.com/pupudu/jBrowse-comment-server) does that. 
 
 In the express backend, a single endpoint serves the update comment function. The rest endpoint accepts a post request with the `old` and `new` feature data. The generic `File Stream (FS)` module provided by NodeJs is used for reading and writing data to files in `JSON` format. 
+
+The following code snippet shows the approach taken when updating a comment. To view the whole process, refer the `updateThread` route in the express backend application. This code shows how the attributes are modified with respect to the action provided. Also note the sort done at the end of the code. This sorting is done to avoid nested behavior of NCList which could possibly hide comment boxes unexpectedly.
+
+    if(action === 'insert'){
+        newId = host+dataObj.absCount;
+        newThread[defaultClass.indexOf('thread_id')+1] = newId;
+        list.splice(index,0,newThread);
+        dataObj.featureCount++;
+        dataObj.absCount++;
+    }
+    else if(action === "remove"){
+        list.splice(index,1);
+        dataObj.featureCount--;
+    }
+    else if(action === "update"){
+        list[index] = newThread;
+    }
+    list = list.sort(Comparator);
 
 ### E) Sails Hook
 The sails-hooks-jbrowse is a sails hook developed for the same task which the Express Backend explained in `part D` above. The motivation for this was mainly driven because the actual server component for JBrowse is being developed using sails. Thus this hook can be installed to the sails core application using the simple, `npm install sails-hooks-jbrowse` command and everything related to the commentsTrack will also be available in the core sails application. 
