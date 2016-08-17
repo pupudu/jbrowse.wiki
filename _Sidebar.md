@@ -6,5 +6,7 @@
 4. [Architecture](https://github.com/pupudu/jbrowse/wiki/Comments-Track#architecture)
 5. [Disqus](https://github.com/pupudu/jbrowse/wiki/Comments-Track#disqus-cheat-sheet)
 6. [Future Improvements](https://github.com/pupudu/jbrowse/wiki/Comments-Track#future-improvements)
+
 ###[Configuration](https://github.com/pupudu/jbrowse/wiki/Configuration)
+
 ###[Tracks](https://github.com/pupudu/jbrowse/wiki/Tracks)
