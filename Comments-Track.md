@@ -259,11 +259,50 @@ This is not the case when starting a new thread. In this case, there is no `feat
 
 4. Each decorated feature is then added to the corresponding block by calling the `addFeatureToBlock` function. The correct block to add is identified by comparing the `start` value of the feature.      
 
-### C) Keeping the user notified
-@@@@Under Construction
-	@@@@ sequential poll
-	@@@@ notify js
-	@@@@ dropdown options
+### C) Realtime Updates
+One of the fancy features implemented along with the commentTrack is the comment count of each comment box. That is, the number of comments in the thread which resides inside the box is shown to the user under its title. This comment count is updated whenever a new comment appears in a thread. However, apparently, there is an issue with the Web Socket connection which `DISQUS` uses to update the count. Therefore the `DISQUS` API can also be used to get the number of comments. One restriction in using the `DISQUS` API is the limited number of requests allowed per a day(1000). Thus, we have implemented both these approaches so that whichever the best can be used. Both implementations take a similar structure. Shown below is the code for the WS Approach.
+
+    function describeThreads2(callback) {
+        DISQUSWIDGETS.getCount({
+            reset: true
+        });
+    
+        var threads = $('.disqus-comment-count');
+        var changes = [];
+        for (var i = 0; i < threads.length; i++) {
+            var thread = threads[i];
+            var id = thread.dataset.disqusIdentifier;
+            var postMessage = thread.innerHTML;
+    
+            if (!commentStats[id]) {
+                commentStats[id] = {};
+            }
+            commentStats[id].oldMessage = commentStats[id].newMessage || '';
+            commentStats[id].newMessage = postMessage;
+    
+            if (commentStats[id].newMessage !== commentStats[id].oldMessage && postMessage !=="0 Comments" ) {
+                changes[id] = 1;
+            }
+        }
+        if (callback) {
+            callback(changes);
+        }
+        dirty = true;
+        return changes;
+    }
+
+When new comments appear, the comment box changes its color to a different color. This happens at the loading of JBrowse also. Thus, when you load JBrowse, boxes without comments will reside in one color and the rest will show a different color. This update is done using a sequential poll. Shown below is the code snippet used to update the color of comment Boxes.
+
+    describeThreads(function(changes){
+        var ids = Object.keys(changes);
+        for (var i = 0; i < ids.length; i++) {
+            var div = query('.feature.'+ids[i]);
+            div.addClass('hasComments');
+            if(div[0]){
+                div[0].feature.set('class_css','hasComments');
+            }
+        }
+    });
 
 ### D) Saving data back to file
 
