@@ -182,30 +182,49 @@ This is not the case when starting a new thread. In this case, there is no `feat
 
 When the `POST` request is sent from the CommentFeature track as explained in `part B`, the request arrives at the endpoint provided by the server component. Inside this endpoint, 
 
-1)The sent data is parsed using a `custom json parser`, in order to parse strings to numbers when possible (i.e- '500' -> 500). 
-2) The `trackData.json` file is read using the `FS` module and the `nclist` is processed as json by mapping to the `class` defined in the same file. 
-3) When the request action is an `update` or `delete`, the corresponding entry from the existing list is fetched based on the `thread identifier`. Then an update or removal of element is done as necessary.
-4) When the request action is an `insert`, a new `thread identifier` is generated using the `host` and `absCount` as prefixes. Then the new feature is appended to the list.
-5) The endpoint provided by the back-end also does a sort to the `nclist` array in `ascending order` based on the `start` coordinate. This is required because of a feature of NCList data store designed for fast retrieval, and the details are not covered by this documentation. It is sufficient to note that NCList does not behave the way we expect them to, when the `start` coordinate of items is not in ascending order. 
+1. The sent data is parsed using a `custom json parser`, in order to parse strings to numbers when possible (i.e- '500' -> 500). 
+
+2. The `trackData.json` file is read using the `FS` module and the `nclist` is processed as json by mapping to the `class` defined in the same file. 
+
+3. When the request action is an `update` or `delete`, the corresponding entry from the existing list is fetched based on the `thread identifier`. Then an update or removal of element is done as necessary.
+
+4. When the request action is an `insert`, a new `thread identifier` is generated using the `host` and `absCount` as prefixes. Then the new feature is appended to the list.
+
+5. The endpoint provided by the back-end also does a sort to the `nclist` array in `ascending order` based on the `start` coordinate. This is required because of a feature of NCList data store designed for fast retrieval, and the details are not covered by this documentation. It is sufficient to note that NCList does not behave the way we expect them to, when the `start` coordinate of items is not in ascending order. 
 
 ## DISQUS Cheat sheet
 `DISQUS` is undoubtedly the most popular comments platform as of now. Given below are few of the most general stuff that can be done using `DISQUS`. 
+
 1. You must be logged into `DISQUS` before making a comment when the host site has disabled anonymous comments. You can signup for a `DISQUS` account or use one of `Twitter`, `Google` or `Facebook` social media accounts to login.
+
 2. When you have multiple accounts in these social media sites, you can combine them together by visiting the `DISQUS` site. This will make a single commenting profile for the user.
+
 3. You can comment text or images.
+
 4. You can reply to comments in a nested structure.
+
 5. You can delete a comment if you are the owner of the comment or if you are assigned as a moderator of the host community
+
 6. A moderator can close a thread which will disallow users to add any more comments to the thread.
+
 7. To load a specific thread to a container, the `DISQUS.reset()` method can be called with `reload` Boolean and `configs` object as paramters. The `config` object should contain the `thread identifier` when reloading and all 3, `url`,`identifier` and `title` when starting a new thread.
+
 8. To get the comment count using the `DISQUS` API, a `GET` request should be sent to the `https://disqus.com/api/3.0/threads/list.json` endpoint. 
+
 9. To visualize the comment count on a `DOM` element, `class` should be set to `disqus-comment-count` and the `data-disqus-identifier` should be set to the `thread identifier` of the target `dom element`.
+
 10. To reload the comment count elements, the `DISQUSWIDGETS.getCount({reset: true})` method should be called.  
 
 ## Future Improvements
 1. Users can be given the options to change `Comment Box` colors from the JBrowse itself, without having to edit css files
+
 2. Showing the number of new comments on the comment box, when new comments are available. In the current implementation, this stat already processed and sent to the front-end. What is required is a way to display it on the comment box
+
 3. Allow comment moderators to remove a thread permanently from `DISQUS` when needed, without having to go to the `DISQUS` admin panel
+
 4. When one user does a change to the track, publish the event to all online users and update the window of all users in real-time. I believe that this can be done using a publisher subscriber module like faye. 
 Also, since the methodology of manually rendering elements is discovered, the commentTrack can take control of all render tasks to simplify the process of redrawing the track without having to reload the window again to fetch data from the backend. 
+
 5. Mark threads with no comments with a separate style
+
 6. Make the title change result to be effective on `DISQUS` platform as well.
