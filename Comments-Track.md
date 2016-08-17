@@ -87,10 +87,41 @@ Each comment box is a html div element constructed by first sending data to the 
 #### Click behavior 
 Clicking on a div element should reload the comments sidebar with the associated thread identifier. Additionally, if the div is marked as having `unread` comments, the div should be reverted back as `read` when clicked. This behavior is defined in the `_defaultConfig -> events -> click` function. 
 
+    events: {
+        click: function(){
+            var name = this.feature.get('name');
+            reload(this.feature.get('thread_id'));
+            query('#wrapper').removeClass('toggled');
+            query('.sidebar-brand')[0].textContent = name;
+            query('.feature.'+this.feature.get('thread_id')).removeClass('hasComments');
+            this.feature.set('class_css','');
+        }
+    }
+
 #### Feature Context Menu
 The right-click context menu items are defined under `_defaultConfig -> menuTemlate`. This accepts an `array` in which each `array element` should describe a `menu option`. In the CommentsTrack, each array element has 3 attributes, a label, an action and an icon class. The `label` is the text showing in the context menu option. The action is what it does when selected and the iconclass is a dijit icon and is shown along the label. 
 
-The action in each context menu option takes the form of sending a call to a method with the changed attributes of the feature along with a callback function. This callback function will update the feature associated with each comment box and redraw the track when changes happen to the feature. 
+The action in each context menu option takes the form of sending a call to a method with the changed attributes of the feature along with a callback function. This callback function will update the feature associated with each comment box and redraw the track when changes happen to the feature. Shown below is the sample code for `Update Range` option
+
+    { 
+        label: 'Update Range',
+        action: function() {
+            var start = prompt("Enter starting point",500);
+            var end = prompt("Enter Ending point",1000);
+            var thread = this;
+            _this.updateComment({
+                feature: this.feature,
+                start: start,
+                end: end,
+                action:"update"
+            },function() {
+                thread.feature.set('start',start);
+                thread.feature.set('end',end);
+                thread.track.redraw();
+            });
+        },
+        iconClass: 'dijitIconTask'
+    }
 
 #### Track Context Menu
 Track context menu is similar to the Feature Context Menu except that actions defined under this menu is effective to the track as a whole, rather than for the individual features. In the first release of Comments track, three options are available; The `Pin to top` option, `Delete Track` option and the `Start new thread` option. 
